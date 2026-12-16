@@ -236,8 +236,35 @@ class MultiTrackTM:
     # ------------------------------------------------------------------
     def step(self):
         # Do ONE move. Return False when there is no rule (the machine halts).
-        # TODO: read the cell, look up delta, save self.last_move, write, move_head, update tapeHead
-        pass
+        
+        # gets the cell under the head
+        read = self.tape[self.head]
+
+        # looks up read (cell under the head)
+        # returns (next_state, write, move) tup;e
+        rule = self.tapeHead.delta(read)
+
+        # machine halts if there is no rule
+        if rule is None:
+            return False
+
+        # unpacks the tuple into three variables
+        next_state, write, move = rule
+
+        # records what just happened using names (for display)
+        # δ(p, [X1, X2, X3]) = (q, [Y1, Y2, Y3], SD)
+        self.last_move = (self.tapeHead.name, read, write, move, next_state.name)
+
+        # overwrites the current cell with new symbols
+        self.tape[self.head] = write
+
+        # then move the head depends on the direction
+        self.move_head(move)
+
+        # switches to the new state
+        self.tapeHead = next_state
+
+        return True
 
     def deltaHat(self, string, show=False, max_steps=100000):
         # Run on the input, with tracks separated by spaces, e.g. "011 001".
