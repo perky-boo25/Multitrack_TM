@@ -213,8 +213,23 @@ class MultiTrackTM:
         
 
     def tape_text(self):
-        # TODO: build one "Track n:" row per track and a '^' line under the head
-        pass
+        # builds a text picture of the tape, one line per track
+        lines = []
+        for i in range(self.num_tracks):
+            row = ""
+            for cell in self.tape:
+                # prints a symbol then two whitespaces
+                row += cell[i] + "  "
+            # to be printed by rows
+            lines.append("  Track " + str(i + 1) + ":  " + row)
+
+        # pointer ^ under the head's cell
+        # "  Track " + str(i + 1) + ":  " is 12 characters long
+        # 1 symbol + two spaces = 3 each symbol 
+        lines.append(" " * (12 + 3 * self.head) + "^")
+
+        # join all the lines with newline into one string -> to be printed
+        return "\n".join(lines)
 
     # ------------------------------------------------------------------
     # Running the machine
