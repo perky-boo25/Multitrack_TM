@@ -269,10 +269,49 @@ class MultiTrackTM:
     def deltaHat(self, string, show=False, max_steps=100000):
         # Run on the input, with tracks separated by spaces, e.g. "011 001".
         # Return True if the machine halts in a final state.
-        # TODO: load input, reset tapeHead/steps/last_move, loop step() up to max_steps,
-        #       print each step if show, raise ValueError if it never halts,
-        #       return whether the halting state is in self.f
-        pass
+        self.load_input(string.split())
+
+        # reset the run state 
+        self.tapeHead = self.start
+        self.steps = 0
+        self.last_move = None
+
+        # with --show, prints the initial state name first
+        if show:
+            self.show("Start")
+
+        # runs fewer than max_steps (100000 moves)
+        # safety limit because TM can loop forever
+        while self.steps < max_steps:   
+            moved = self.step()             # does one transition, returns True or False
+            if not moved:
+                break                       # machine halted
+            self.steps += 1                 # inc step counter
+
+            # unpack the record step() saved and print the transition
+            if show:
+                old, read, write, move, new = self.last_move
+                print(f"Step {self.steps}: δ({old}, {list(read)}) = ({new}, {list(write)}, {move})")
+                print(self.tape_text())
+                print()
+
+        # to see if the loop ends because the step limit was reached
+        if self.steps == max_steps and self.tapeHead.delta is not None:
+            raise ValueError("Did not halt within " + str(max_steps) + " steps")
+
+        # the summary line (if halts normally)
+        if show:
+            print("Halted in " + self.tapeHead.name + " after " + str(self.steps) + " steps.")
+
+        # TRUE if halted in final state, otherwise FALSE
+        # TRUE -> accepted ; FALSE -> rejected
+        return self.tapeHead.name in self.f
+
+
+
+        
+
+        
 
     def show(self, title):
         # TODO: print the title with the current state, then the tape
