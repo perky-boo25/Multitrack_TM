@@ -70,9 +70,19 @@ class MultiTrackTM:
     # Checking the machine definition
     # ------------------------------------------------------------------
     def check(self):
-        # TODO: make sure every final state exists, both end cells are valid,
-        #       and every state's rules are valid
-        pass
+    
+        # check if every final states is a valid state
+        for name in self.f:
+            self.get_state(name)
+            
+        # check both ends if it matches num_tracks
+        self.check_end_cell(self.left_end)
+        self.check_end_cell(self.right_end)
+        
+        # check every transition rule defined across all states
+        for state in self.q:
+            self.check_state(state)
+        
 
     def check_end_cell(self, cell):
         
@@ -86,8 +96,11 @@ class MultiTrackTM:
         
 
     def check_state(self, state):
-        # TODO: call check_rule for every rule in state.next
-        pass
+        
+        # check every transition δ(q, X) = (p, Y, D/SD) in this state
+        for read, rule in state.next.items():           # items() - dict methos that returns all (read, rule) pairs
+            write = rule[1]                             # extract replacement tape symbols Y                    
+            self.check_rule(state, read, write)         # check both X and Y against num_tracks and tape_symbols
 
     def check_rule(self, state, read, write):
         # read and write need one symbol per track, and every symbol
