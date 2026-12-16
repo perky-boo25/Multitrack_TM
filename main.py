@@ -71,15 +71,42 @@ def read_file(path):
 
 
 def split_rule(line):
-    # TODO: break 'δ(q0, [0,0,B]) = (q1, [0,0,B], SR)' into
-    #       (state_name, read, next_name, write, move); raise ValueError if it can't be read
-    pass
+    
+    # split all spaces, for splitting consistency
+    short = line.replace(" ", "")
+    
+    # δ(q, [X1,...,Xk]) = (p, [Y1,...,Yk], D/SD)
+    try:
+        left, right = short.split("])=(")               # split transition input from output
+        state_name, read = left[2:].split(",[")         # get current state and what to machine should read
+        next_name, rest = right.split("],")             # get new/resulting state, and remaining write/direction part
+        write, move = rest.split("],")                  # separate replacement tape symbols from direction D/SD
+    
+    # error if does not follow format δ(q, [...]) = (p, [...], D) 
+    except ValueError:
+        raise ValueError("Cannot read this rule: " + line)
+    
+    # remove the closing parenthesis from the direction token
+    move = move.replace(")", "")
+    
+    # return (q, X, p, Y, D) as raw strings
+    return state_name, read, next_name, write, move
+    
 
 
 def add_rule(states, line):
     # 'δ(q0, [0,0,B]) = (q1, [0,0,B], SR)' becomes one entry in q0's row.
-    # TODO: split the rule, check both state names exist in states, call setNext
-    pass
+    
+    # unpack current state, read, new state, write, direction
+    state_name, read, next_name, write, move = split_rule(line)
+    
+    # the states p and q should belong to set of states Q
+    for name in [state_name, next_name]:
+        if name not in states:
+            raise ValueError("Unknown state: " + name)
+        
+    # register δ(q, X) = (p, Y, D) on state q
+    states[state_name].setNext(split_symbols(read), states[next_name], split_symbols(write), move)
 
 
 def optional_cell(settings, key):
