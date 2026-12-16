@@ -156,8 +156,40 @@ class MultiTrackTM:
 
     def load_input(self, tracks):
         # Tape = [padding/left end] + input columns + [padding/right end]. Head on first input column.
-        # TODO: check input, build columns, add blank padding (or end cells), set self.tape and self.head
-        pass
+        
+        # validate input 
+        self.check_input(tracks)
+
+        # track strings -> list of column tuples
+        columns = self.make_columns(tracks)
+
+        # Case 1: no end markers (default)
+        if self.left_end is None and self.right_end is None:
+
+            # put 2 blanks cells for each side of the input
+            pad = [(self.blank,) * self.num_tracks] * 2
+            columns = pad + columns + pad
+
+            # index of the first column
+            head = 2
+
+        # Case 2 : end markers supplied
+        else: 
+            head = 0
+            if self.left_end is not None:
+                # puts the left marker at the very start 
+                columns.insert(0, self.left_end)
+
+                # move the head to the first input column (next index)
+                head = 1
+
+            # just append the right marker after the input
+            if self.right_end is not None:
+                columns.append(self.right_end)
+
+            # store finished tape and head position
+            self.tape = columns
+            self.head = 2 
 
     # ------------------------------------------------------------------
     # Tape operations
