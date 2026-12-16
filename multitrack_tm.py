@@ -44,7 +44,6 @@ class MultiTrackTM:
     def __init__(self, q, f, sigma, tape_symbols, num_tracks, start,
                  blank="B", left_end=None, right_end=None):
         
-        # q: list of State, f: final state names, sigma: input symbols
         # deepcopy q to avoid accidental changes to the original states
         self.q = deepcopy(q)                       # list of State objects
 
@@ -67,10 +66,16 @@ class MultiTrackTM:
         self.steps = 0                               # how many moves have been made
         self.last_move = None                        # record of most recent transition
 
-
+    
     def get_state(self, name):
-        # TODO: find and return the State in self.q with this name (raise ValueError if missing)
-        pass
+        # searches self.q (deepcopy)
+        for state in self.q:
+
+            # return the state object if matching name is found
+            if state.name == name:
+                return state
+            raise ValueError("Unknown state: " + name)
+        
 
     # ------------------------------------------------------------------
     # Checking the machine definition
