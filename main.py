@@ -110,14 +110,40 @@ def add_rule(states, line):
 
 
 def optional_cell(settings, key):
-    # TODO: return None if key is not in settings, otherwise a tuple of its symbols
-    pass
+    
+    # return none when its optional end-marker is not specified
+    if key not in settings:
+        return None
+    
+    # convert the end-marker symbols into a tuple (one symbol per track)
+    return tuple(split_symbols(settings[key]))
 
 
 def build_machine(path):
-    # TODO: read the file, make a State for each name, add every rule,
-    #       and return a MultiTrackTM built from the settings
-    pass
+    
+    settings, rules = read_file(path)       # parse file into settings and transition rules
+    states = {}                             # State object for every state in Q
+    
+    # make a State object for every state in Q
+    for name in split_symbols(settings["states"]):
+        states[name] = State(name)
+      
+    # attach every transition function rule δ to its corresponding state
+    for line in rules:
+        add_rule(states, line)
+    
+    # machine building
+    return MultiTrackTM(
+        list(states.values()),                          # Q
+        split_symbols(settings["final states"]),        # F
+        split_symbols(settings["input symbols"]),       # Σ
+        split_symbols(settings["tape symbols"]),        # Γ
+        int(settings["tracks"]),                        # k
+        settings["start state"],                        # q0
+        settings["blank"],                              # B
+        optional_cell(settings, "left end"),            # boundary M_L
+        optional_cell(settings, "right end")            # boundary M_R
+    )
 
 
 def load_machine(path):
