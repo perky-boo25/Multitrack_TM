@@ -13,8 +13,13 @@ REQUIRED = ["states", "input symbols", "tape symbols", "blank", "tracks",
 
 def split_symbols(text):
     # '0, 1, +'  ->  ['0', '1', '+']
-    # TODO: split on commas and strip spaces
-    pass
+    symbols = []
+    
+    # separate the string at every comma
+    for part in text.split(","):
+        symbols.append(part.strip())    # strip extra whitespace and store it to symbols list
+    
+    return symbols
 
 
 def read_arguments():
@@ -24,10 +29,45 @@ def read_arguments():
 
 def read_file(path):
     # Split the file into settings (key: value) and rule lines.
-    # TODO: skip blank and '#' lines, put 'δ(' lines in rules, put 'key: value' lines
-    #       in settings (lowercase key), raise ValueError for anything else or a missing
-    #       REQUIRED key, return (settings, rules)
-    pass
+    
+    settings = {}       # configuration field list (Q, Σ, Γ, q0, B, F, tracks, and optional markers)
+    rules = []          # list of raw transition functions
+    
+    # open the test file to get the rules
+    with open(path, encoding="utf-8") as file:
+        
+        # parsing through the file, line by line
+        for line in file:
+            
+            line = line.strip()         # remove whitespaces and line breaks
+            
+            # ignore blank lines and comments
+            if line == "" or line.startswith("#"):
+                continue
+            
+            # detect transition functions, save the line in rules
+            if line.startswith("δ("):
+                rules.append(line)
+                
+            # detect key-value pair
+            elif ":" in line:
+                key, value = line.split(":", 1)                     # split first color only
+                settings[key.strip().lower()] = value.strip()
+                
+            # reject is neither a setting or transition function
+            else:
+                raise ValueError("Cannot understand line: " + line)
+    
+    # check all required TM definition field present
+    for key in REQUIRED:
+        
+        # fail if any required component is missing
+        if key not in settings:
+            raise ValueError("The file is missing: " + key)
+        
+    # return the parsed settings dict and list of transition lines
+    return settings, rules
+    
 
 
 def split_rule(line):
