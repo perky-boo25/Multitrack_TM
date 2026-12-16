@@ -48,14 +48,14 @@ class MultiTrackTM:
         self.q = deepcopy(q)                       # list of State objects
 
         # shallow copy since strings are immutable - nothing to protect 
-        self.f = list(f)                           # list of final states
-        self.sigma = list(sigma)                   # input symbols
-        self.tape_symbols = list(tape_symbols)     # tape symbols (includes sigma + blank)
+        self.f = list(f)                             # list of final states
+        self.sigma = list(sigma)                     # input symbols
+        self.tape_symbols = list(tape_symbols)       # tape symbols (includes sigma + blank)
 
         self.num_tracks = num_tracks                 # number of tracks
-        self.blank = blank                             # blank symbol
-        self.left_end = left_end                       # left end cell symbol
-        self.right_end = right_end                     # right end cell symbol
+        self.blank = blank                           # blank symbol
+        self.left_end = left_end                     # left end cell symbol
+        self.right_end = right_end                   # right end cell symbol
 
         self.start = self.get_state(start)           # starting state (looksup to q0)
         self.tapeHead = self.start                   # current state during run
@@ -101,9 +101,27 @@ class MultiTrackTM:
     # ------------------------------------------------------------------
     # Input string(s) -> tape
     # ------------------------------------------------------------------
+
+    # validates input strings before they are put on the tape
+    # tracks - list of strings, one per track
     def check_input(self, tracks):
-        # TODO: reject too many tracks, empty input, or any symbol not in self.sigma
-        pass
+
+        # checks if we give more strings than the machine has tracks
+        if len(tracks) > self.num_tracks: 
+            raise ValueError("Too many tracks: the machine has " + str(self.num_tracks))
+
+        # concatenate all the strings into one long string 
+        text = "".join(tracks)
+
+        # no input at all 
+        if text == "":
+            raise ValueError("Input is empty")
+
+        # checks the symbols if they are belong to input alphabet
+        for symbol in text: 
+            if symbol not in self.sigma:
+                raise ValueError("Symbol " + symbol + " is not in the input alphabet")
+        
 
     def make_columns(self, tracks):
         # ['011', '001'] -> [('0','0','B'), ('1','0','B'), ('1','1','B')]
