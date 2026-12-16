@@ -124,9 +124,35 @@ class MultiTrackTM:
         
 
     def make_columns(self, tracks):
+        # turns the list of track strings into columns
         # ['011', '001'] -> [('0','0','B'), ('1','0','B'), ('1','1','B')]
-        # TODO: pad missing tracks with "", pad short tracks with blanks, group by column
-        pass
+        tracks = list(tracks)
+
+        # add empty strings until the count matches
+        while len(tracks) < self.num_tracks:
+            tracks.append("")
+
+        # finds the longest track -> no. of columns
+        length = max(len(track) for track in tracks)
+
+        # adding blank until lengths are matched
+        padded = []
+        for track in tracks:
+            padded.append(track.ljust(length, self.blank))
+
+        # track string -> columns 
+        columns = []
+        for i in range(length):
+            column = []
+
+            for track in padded:
+                # collects ith char for every track to the column list 
+                column.append(track[i])
+
+            # converts the list to a tuple and add it to columns list
+            columns.append(tuple(column))
+
+        return columns 
 
     def load_input(self, tracks):
         # Tape = [padding/left end] + input columns + [padding/right end]. Head on first input column.
