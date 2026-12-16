@@ -1,0 +1,13 @@
+# M2: Multitrack Turing Machine Template
+# TODO: Fill in the settings and transition rules for your problem.
+
+states: # e.g. q0, q1, q2, qf
+input symbols: # e.g. 0, 1
+tape symbols: # e.g. 0, 1, B
+blank: # e.g. B
+tracks: # e.g. 3
+start state: # e.g. q0
+final states: # e.g. qf
+
+# Transition format: δ(state, [t1, t2, t3]) = (next_state, [w1, w2, w3], SR/SL/S)
+# TODO: write your transition rules below
