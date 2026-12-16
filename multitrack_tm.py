@@ -44,27 +44,33 @@ class MultiTrackTM:
     def __init__(self, q, f, sigma, tape_symbols, num_tracks, start,
                  blank="B", left_end=None, right_end=None):
         
-        self.q = deepcopy(q)
-        self.f = list(f)
-        self.sigma = list(sigma)
-        self.tape_symbols = list(tape_symbols)
-        self.num_tracks = num_tracks
-        self.blank = blank
-        self.left_end = left_end
-        self.right_end = right_end
-        self.start = self.get_state(start)
-        self.tapeHead = self.start
-        self.tape = []    
-        self.head = 0     
-        self.steps = 0
-        self.last_move = None
-        self.check()
+        # q: list of State, f: final state names, sigma: input symbols
+        # deepcopy q to avoid accidental changes to the original states
+        self.q = deepcopy(q)                       # list of State objects
+
+        # shallow copy since strings are immutable - nothing to protect 
+        self.f = list(f)                           # list of final states
+        self.sigma = list(sigma)                   # input symbols
+        self.tape_symbols = list(tape_symbols)     # tape symbols (includes sigma + blank)
+
+        self.num_tracks = num_tracks                 # number of tracks
+        self.blank = blank                             # blank symbol
+        self.left_end = left_end                       # left end cell symbol
+        self.right_end = right_end                     # right end cell symbol
+
+        self.start = self.get_state(start)           # starting state (looksup to q0)
+        self.tapeHead = self.start                   # current state during run
+
+        # runtime variables 
+        self.tape = []                               # list of cells (tuples of symbols)
+        self.head = 0                                # index of the read/write head
+        self.steps = 0                               # how many moves have been made
+        self.last_move = None                        # record of most recent transition
+
 
     def get_state(self, name):
-        for state in self.q:
-            if state.name == name:
-                return state
-        raise ValueError("Unknown state: " + name)
+        # TODO: find and return the State in self.q with this name (raise ValueError if missing)
+        pass
 
     # ------------------------------------------------------------------
     # Checking the machine definition
