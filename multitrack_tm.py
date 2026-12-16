@@ -308,14 +308,11 @@ class MultiTrackTM:
         return self.tapeHead.name in self.f
 
 
-
-        
-
-        
-
     def show(self, title):
-        # TODO: print the title with the current state, then the tape
-        pass
+        # print the title with the current state, then the tape
+        print(title + ": state = " + self.tapeHead.name)
+        print(self.tape_text())                 # prints what tape_text() builds
+        print()
 
     # ------------------------------------------------------------------
     # Result
