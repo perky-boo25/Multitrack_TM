@@ -75,17 +75,34 @@ class MultiTrackTM:
         pass
 
     def check_end_cell(self, cell):
-        # TODO: do nothing if cell is None, otherwise it needs one symbol per track
-        pass
+        
+        # nothing to validate if end marker is not used
+        if cell is None:
+            return
+        
+        # each boundary cell must have one symbol per track
+        if len(cell) != self.num_tracks:
+            raise ValueError("End cell " + str(cell) + " needs one symbol per track")
+        
 
     def check_state(self, state):
         # TODO: call check_rule for every rule in state.next
         pass
 
     def check_rule(self, state, read, write):
-        # TODO: read and write need one symbol per track, and every symbol
-        #       must be in self.tape_symbols
-        pass
+        # read and write need one symbol per track, and every symbol
+        # must be in self.tape_symbols
+        
+        
+        if len(read) != self.num_tracks:
+            raise ValueError("State " + state.name + ": " + str(read) + " needs one symbol per track")
+        
+        if len(write) != self.num_tracks:
+            raise ValueError("State " + state.name + ": " + str(write) + " needs one symbol per track")
+        
+        for symbol in read + write:
+            if symbol not in self.tape_symbols:
+                raise ValueError("State " + state.name + ": " + str(write) + " is not a tape symbol")
 
     # ------------------------------------------------------------------
     # Input string(s) -> tape
