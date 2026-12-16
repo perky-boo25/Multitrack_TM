@@ -15,19 +15,28 @@ class State:
     # One state and its row of the transition table.
 
     def __init__(self, name):
-        # TODO: save the state name and start with an empty transition dict (self.next)
-        pass
+        self.name = name                                # state name: "q0" or "qf"
+        self.next = {}                                  # transition functions: { read tuple: (next_state, write tuple, move)}
 
-    def setNext(self, read, next_state, write, move):
-        # Add ONE rule: reading these symbols -> go to next_state, write, move.
-        # TODO: turn read and write into tuples, raise ValueError for a bad move
-        #       or a duplicate rule, then store (next_state, write, move) under read
-        pass
 
+    def setNext(self, read, next_state, write, move):  
+        
+        # Add transition function : reading these symbols -> go to next_state, write move
+        read = tuple(read)
+        write = tuple(write)
+       
+        # reject a move/direction not in MOVES
+        if move not in MOVES :
+            raise ValueError("Move not Valid:" + move)
+       
+        # if this state already has a rule for these symbols
+        if read in self.next:
+           raise ValueError(f"Duplicate rule: δ({self.name}, [{', '.join(read)}]) is already defined")
+       
     def delta(self, read):
         # Return (next_state, write, move), or None if there is no rule.
-        # TODO: look up tuple(read) in self.next
-        pass
+        
+        return self.next.get(tuple(read))           # get gives None when the key is missing 
 
 
 # =====================================================================
