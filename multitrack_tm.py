@@ -195,8 +195,22 @@ class MultiTrackTM:
     # Tape operations
     # ------------------------------------------------------------------
     def move_head(self, move):
-        # TODO: shift self.head for R/SR/L/SL, then add a blank cell if the head went past either end
-        pass
+        # inc or dec head depending on the direction
+        if move in ["R", "SR"]:
+            self.head += 1
+        if move in ["L", "SL"]:
+            self.head -= 1
+
+        # when the tape needs to grow, add a blank cell each track
+        blank_cell = (self.blank,) * self.num_tracks
+        if self.head < 0:
+            self.tape.insert(0, blank_cell)
+            self.head = 0                       # new blank cell is now at index 0
+
+        # falling off the right end
+        if self.head >= len(self.tape):
+            self.tape.append(blank_cell)        # just append the blank cell
+        
 
     def tape_text(self):
         # TODO: build one "Track n:" row per track and a '^' line under the head
