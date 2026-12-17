@@ -23,8 +23,17 @@ def split_symbols(text):
 
 
 def read_arguments():
-    # TODO: take sys.argv[1:], remove "--show" if present, return (args, show)
-    pass
+    # parse CLI arguments to positional values
+    
+    args = sys.argv[1:]                 # do not scan 0th index
+    show = False                        
+    
+    # check if user requested a trace of every TM move
+    if "--show" in args:
+        show = True                     # turn on move-by-move tape tracing
+        args.remove("--show")           # remove file path and input strings remain
+    
+    return args, show
 
 
 def read_file(path):
@@ -147,33 +156,82 @@ def build_machine(path):
 
 
 def load_machine(path):
-    # TODO: return build_machine(path), or print "Cannot load machine: ..." and return None
-    #       on OSError or ValueError
-    pass
+    
+    try:
+        return build_machine(path)                      # load and validate TM
+    
+    
+    except (OSError, ValueError) as error:              # handles error
+        print("Cannot load machine: " + str(error))
+        return None
 
 
 def ask_for_tracks(machine):
-    # TODO: ask for the track strings separated by spaces and return them as a list
-    pass
+    
+    # ask for track inputs
+    prompt = "Input strings for " + str(machine.num_tracks) + "tracks, separated by spaces: "
+    text = input(prompt)
+    
+    # split the line into one input string per provided track
+    return text.split()
 
 
 def print_tracks(machine):
-    # TODO: print "Track 1: ...", "Track 2: ..." from machine.get_tracks()
-    pass
+    
+    tracks = machine.get_tracks()
+    
+    # prints each track numbers
+    for i in range(len(tracks)):
+        print("Track " + str(i + 1) + ": " + tracks[i])
 
 
 def run_machine(machine, tracks, show):
-    # TODO: run machine.deltaHat(" ".join(tracks), show); on ValueError print
-    #       "REJECTED: ..." and return 1; otherwise print ACCEPTED or REJECTED,
-    #       print the tracks, and return 0 (accepted) or 1
-    pass
+    
+    try:
+        accepted = machine.deltaHat(" ".join(tracks), show)
+    except ValueError as error:
+        print("REJECTED: " + str(error))
+        return 1
+    
+    # checks whether TM halted in a final state
+    if accepted:
+        print("ACCEPTED")
+    else:
+        print("REJECTED")
+    
+    # prints the resulting contents of every track on the tape
+    print_tracks(machine)
+    
+    # return exit code 0 if accepted, 1 if rejected
+    if accepted:
+        return 0
+    
+    return 1
 
 
 def main():
-    # TODO: read arguments, show usage and return 2 if there is no file, load the machine
-    #       (return 2 if None), ask for tracks if none were given, then run the machine
-    pass
+    # parse CLI arguments
+    args, show = read_arguments
+    
+    # require at least the machine definition file path
+    if len(args) == 0:
+        print("Usage: python main.py machine.txt track1 track2 ... [--show]")
+    
+    # construct the machine
+    machine = load_machine(args[0])
+    
+    # stop if the machine could not be loaded
+    if machine is None:
+        return 2
+    
+    tracks = args[1:]
+    
+    # if none were given, prompt the user interactively
+    if len(tracks) == 0:
+        tracks = ask_for_tracks(machine)
 
+    # execute the TM and return its exit code
+    return run_machine(machine, tracks, show)
 
 if __name__ == "__main__":
     sys.exit(main())
