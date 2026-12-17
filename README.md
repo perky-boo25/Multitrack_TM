@@ -1,6 +1,7 @@
 # Multitrack_TM
 
 ### Authors
+
 - Justin B. Lauricio
 - Percie Louise Y. Samaniego
 
@@ -13,6 +14,7 @@ Each transition follows the form:
 $$\delta(q, [X_1, \dots, X_k]) = (p, [Y_1, \dots, Y_k], D)$$
 
 where:
+
 - $q$ is the current state and $p$ is the next state
 - $[X_1, \dots, X_k]$ are the symbols read across all $k$ tracks
 - $[Y_1, \dots, Y_k]$ are the symbols written back to the cell
@@ -29,15 +31,19 @@ where:
 ## Examples
 
 The included `machine/test.txt` defines a **3-track *n*-bit binary adder**:
+
 - **Track 1:** Operand A (binary string)
 - **Track 2:** Operand B (binary string of the same bit length)
 - **Track 3:** Sum (starts blank `B`)
 
 ### 1. Basic addition (`011 + 001 = 100`)
+
 ```bash
 python main.py machine/test.txt 011 001
 ```
+
 Output:
+
 ```text
 ACCEPTED
 Track 1: 011
@@ -46,10 +52,13 @@ Track 3: 100
 ```
 
 ### 2. With `--show` (step-by-step tape trace)
+
 ```bash
 python main.py machine/test.txt 011 001 --show
 ```
+
 Output:
+
 ```text
 Start: state = q0
   Track 1:  B  0  1  1  +
@@ -81,9 +90,11 @@ Track 3: 100
 ## How to run this?
 
 ### Requirements
+
 - Python 3 (standard library only; no external packages required)
 
 ### Command-Line Usage
+
 ```bash
 # Run with track inputs (omitted tracks start blank)
 python main.py <machine.txt> <track1> [track2 ...]
@@ -96,6 +107,7 @@ python main.py <machine.txt>
 ```
 
 ### Machine Definition File Format (`.txt`)
+
 Any custom multitrack Turing Machine can be defined in a `.txt` file using `#` for comments, `key: value` settings, and `δ(...)` transition lines:
 
 ```text
@@ -115,21 +127,24 @@ final states: qf
 ```
 
 #### Required fields
-- `states`
-- `input symbols`
-- `tape symbols`
-- `blank`
-- `tracks`
-- `start state`
-- `final states`
+
+- states
+- input symbols
+- tape symbols
+- blank
+- tracks
+- start state
+- final states
 
 #### Optional fields
-- `left end`
-- `right end`
+
+- left end
+- right end
 
 #### Valid moves
-- `R` — Right
-- `SR` — Shift Right
-- `L` — Left
-- `SL` — Shift Left
-- `S` — Stay
+
+- `R` - Right
+- `SR` - Shift Right
+- `L` - Left
+- `SL` - Shift Left
+- `S` - Stay
