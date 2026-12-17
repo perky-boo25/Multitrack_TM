@@ -1,13 +1,37 @@
-# M2: Multitrack Turing Machine Template
-# TODO: Fill in the settings and transition rules for your problem.
+# Addition of n-bit binary numbers (3-Track Turing Machine)
+# Track 1: Operand A
+# Track 2: Operand B
+# Track 3: Sum (starts blank B)
 
-states: # e.g. q0, q1, q2, qf
-input symbols: # e.g. 0, 1
-tape symbols: # e.g. 0, 1, B
-blank: # e.g. B
-tracks: # e.g. 3
-start state: # e.g. q0
-final states: # e.g. qf
+# ---- machine definition ----
+states: q0, q1, q2, qf
+input symbols: 0, 1
+tape symbols: 0, 1, +, =, B
+blank: B
+tracks: 3
+start state: q0
+final states: qf
+left end: B, +, =
+right end: +, =, B
 
-# Transition format: δ(state, [t1, t2, t3]) = (next_state, [w1, w2, w3], SR/SL/S)
-# TODO: write your transition rules below
+# ---- transition rules ----
+# q0: move to the rightmost bit of both operands
+δ(q0, [0,0,B]) = (q0, [0,0,B], SR)
+δ(q0, [0,1,B]) = (q0, [0,1,B], SR)
+δ(q0, [1,0,B]) = (q0, [1,0,B], SR)
+δ(q0, [1,1,B]) = (q0, [1,1,B], SR)
+δ(q0, [+,=,B]) = (q1, [+,=,B], SL)
+
+# q1: addition without carry (go to qf at the left end cell)
+δ(q1, [0,0,B]) = (q1, [0,0,0], SL)
+δ(q1, [0,1,B]) = (q1, [0,1,1], SL)
+δ(q1, [1,0,B]) = (q1, [1,0,1], SL)
+δ(q1, [1,1,B]) = (q2, [1,1,0], SL)
+δ(q1, [B,+,=]) = (qf, [B,+,=], SR)
+
+# q2: addition with a carry of 1 (write the last carry at the left end cell)
+δ(q2, [0,0,B]) = (q1, [0,0,1], SL)
+δ(q2, [0,1,B]) = (q2, [0,1,0], SL)
+δ(q2, [1,0,B]) = (q2, [1,0,0], SL)
+δ(q2, [1,1,B]) = (q2, [1,1,1], SL)
+δ(q2, [B,+,=]) = (qf, [B,B,1], SR)
