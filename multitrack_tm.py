@@ -70,22 +70,52 @@ class MultiTrackTM:
     # Checking the machine definition
     # ------------------------------------------------------------------
     def check(self):
-        # TODO: make sure every final state exists, both end cells are valid,
-        #       and every state's rules are valid
-        pass
+    
+        # check if every final states is a valid state
+        for name in self.f:
+            self.get_state(name)
+            
+        # check both ends if it matches num_tracks
+        self.check_end_cell(self.left_end)
+        self.check_end_cell(self.right_end)
+        
+        # check every transition rule defined across all states
+        for state in self.q:
+            self.check_state(state)
+        
 
     def check_end_cell(self, cell):
-        # TODO: do nothing if cell is None, otherwise it needs one symbol per track
-        pass
+        
+        # nothing to validate if end marker is not used
+        if cell is None:
+            return
+        
+        # each boundary cell must have one symbol per track
+        if len(cell) != self.num_tracks:
+            raise ValueError("End cell " + str(cell) + " needs one symbol per track")
+        
 
     def check_state(self, state):
-        # TODO: call check_rule for every rule in state.next
-        pass
+        
+        # check every transition δ(q, X) = (p, Y, D/SD) in this state
+        for read, rule in state.next.items():           # items() - dict methos that returns all (read, rule) pairs
+            write = rule[1]                             # extract replacement tape symbols Y                    
+            self.check_rule(state, read, write)         # check both X and Y against num_tracks and tape_symbols
 
     def check_rule(self, state, read, write):
-        # TODO: read and write need one symbol per track, and every symbol
-        #       must be in self.tape_symbols
-        pass
+        # read and write need one symbol per track, and every symbol
+        # must be in self.tape_symbols
+        
+        
+        if len(read) != self.num_tracks:
+            raise ValueError("State " + state.name + ": " + str(read) + " needs one symbol per track")
+        
+        if len(write) != self.num_tracks:
+            raise ValueError("State " + state.name + ": " + str(write) + " needs one symbol per track")
+        
+        for symbol in read + write:
+            if symbol not in self.tape_symbols:
+                raise ValueError("State " + state.name + ": " + str(write) + " is not a tape symbol")
 
     # ------------------------------------------------------------------
     # Input string(s) -> tape
