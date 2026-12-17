@@ -3,9 +3,9 @@
 Runs ANY multitrack machine described in a .txt file.
 Give one string per track (tracks you leave out start blank).
 
-    python main.py test.txt 011 001          track 1 = 011, track 2 = 001
-    python main.py test.txt 011 001 --show   also print every step
-    python main.py test.txt                  asks for the track strings
+    python main.py machine/test.txt 011 001          track 1 = 011, track 2 = 001
+    python main.py machine/test.txt 011 001 --show   also print every step
+    python main.py machine/test.txt                  asks for the track strings
 """
 import sys
 
