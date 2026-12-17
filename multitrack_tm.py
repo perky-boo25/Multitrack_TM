@@ -319,5 +319,31 @@ class MultiTrackTM:
     # ------------------------------------------------------------------
     def get_tracks(self):
         # Final content of each track as a string (end cells and outer blanks removed).
-        # TODO: drop the end cells if present, join symbols per track, strip blanks
-        pass
+
+        # copy the tape so that removing end marker won't damage the original
+        cells = list(self.tape)
+
+        # removing end markers 
+        if self.left_end in cells:
+            cells.remove(self.left_end)
+
+        # anticipate wrong removal of right_end in the case
+        # machine's rules had written a cell equal the right marker
+        if self.right_end in cells:
+            cells.reverse()
+            cells.remove(self.right_end)
+            cells.reverse()
+
+        # rebuild each track as a string
+        tracks = []
+        for i in range(self.num_tracks):
+            text = ""
+            for cell in cells:
+                # takes the symbol at ith position from each cell
+                # combining them into one string
+                text += cell[i]
+
+            # removes blank symbols from both ends of the string
+            tracks.append(text.strip(self.blank))
+        # return the list of cleaned strings
+        return tracks
