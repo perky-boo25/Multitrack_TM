@@ -1,0 +1,27 @@
+# <Machine Name> (<k>-Track Turing Machine)
+# Track 1: <description>
+# Track 2: <description>
+# Track 3: <description>
+#
+# Run: python main.py machine/template.txt <track1> [track2 ...] --show
+
+# ---- machine definition ----
+states: q0, qf
+input symbols: 0, 1
+tape symbols: 0, 1, B
+blank: B
+tracks: 2
+start state: q0
+final states: qf
+# Optional boundary markers (one symbol per track):
+# left end: B, B
+# right end: B, B
+
+# ---- transition rules ----
+# Format: δ(current_state, [read_t1, read_t2, ...]) = (next_state, [write_t1, write_t2, ...], MOVE)
+# Valid moves: R (Right), SR (Shift Right), L (Left), SL (Shift Left), S (Stay)
+
+# q0:
+# δ(q0, [0, B]) = (q0, [0, B], R)
+# δ(q0, [1, B]) = (q0, [1, B], R)
+# δ(q0, [B, B]) = (qf, [B, B], S)
