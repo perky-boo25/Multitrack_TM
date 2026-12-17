@@ -32,6 +32,8 @@ class State:
         # if this state already has a rule for these symbols
         if read in self.next:
            raise ValueError(f"Duplicate rule: δ({self.name}, [{', '.join(read)}]) is already defined")
+
+        self.next[read] = (next_state, write, move)
        
     def delta(self, read):
         # Return (next_state, write, move), or None if there is no rule.
@@ -66,6 +68,8 @@ class MultiTrackTM:
         self.steps = 0                               # how many moves have been made
         self.last_move = None                        # record of most recent transition
 
+        self.check()
+
     
     def get_state(self, name):
         # searches self.q (deepcopy)
@@ -74,7 +78,7 @@ class MultiTrackTM:
             # return the state object if matching name is found
             if state.name == name:
                 return state
-            raise ValueError("Unknown state: " + name)
+        raise ValueError("Unknown state: " + name)
         
 
     # ------------------------------------------------------------------
@@ -126,7 +130,7 @@ class MultiTrackTM:
         
         for symbol in read + write:
             if symbol not in self.tape_symbols:
-                raise ValueError("State " + state.name + ": " + str(write) + " is not a tape symbol")
+                raise ValueError("State " + state.name + ": " + symbol + " is not a tape symbol")
 
     # ------------------------------------------------------------------
     # Input string(s) -> tape
@@ -217,9 +221,9 @@ class MultiTrackTM:
             if self.right_end is not None:
                 columns.append(self.right_end)
 
-            # store finished tape and head position
-            self.tape = columns
-            self.head = 2 
+        # store finished tape and head position
+        self.tape = columns
+        self.head = head
 
     # ------------------------------------------------------------------
     # Tape operations
@@ -326,7 +330,7 @@ class MultiTrackTM:
                 print()
 
         # to see if the loop ends because the step limit was reached
-        if self.steps == max_steps and self.tapeHead.delta is not None:
+        if self.steps == max_steps and self.tapeHead.delta(self.tape[self.head]) is not None:
             raise ValueError("Did not halt within " + str(max_steps) + " steps")
 
         # the summary line (if halts normally)
