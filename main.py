@@ -2,6 +2,10 @@
 
 Runs ANY multitrack machine described in a .txt file.
 Give one string per track (tracks you leave out start blank).
+
+    python main.py test.txt 011 001          track 1 = 011, track 2 = 001
+    python main.py test.txt 011 001 --show   also print every step
+    python main.py test.txt                  asks for the track strings
 """
 import sys
 
@@ -88,7 +92,7 @@ def split_rule(line):
     try:
         left, right = short.split("])=(")               # split transition input from output
         state_name, read = left[2:].split(",[")         # get current state and what to machine should read
-        next_name, rest = right.split("],")             # get new/resulting state, and remaining write/direction part
+        next_name, rest = right.split(",[")             # get new/resulting state, and remaining write/direction part
         write, move = rest.split("],")                  # separate replacement tape symbols from direction D/SD
     
     # error if does not follow format δ(q, [...]) = (p, [...], D) 
@@ -169,7 +173,7 @@ def load_machine(path):
 def ask_for_tracks(machine):
     
     # ask for track inputs
-    prompt = "Input strings for " + str(machine.num_tracks) + "tracks, separated by spaces: "
+    prompt = "Input strings for " + str(machine.num_tracks) + " tracks, separated by spaces: "
     text = input(prompt)
     
     # split the line into one input string per provided track
@@ -211,11 +215,12 @@ def run_machine(machine, tracks, show):
 
 def main():
     # parse CLI arguments
-    args, show = read_arguments
+    args, show = read_arguments()
     
     # require at least the machine definition file path
     if len(args) == 0:
         print("Usage: python main.py machine.txt track1 track2 ... [--show]")
+        return 2
     
     # construct the machine
     machine = load_machine(args[0])
